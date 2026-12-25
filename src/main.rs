@@ -9,12 +9,18 @@ use eframe::egui;
 
 const OPENGL: &str = "--opengl";
 
+fn icon() -> egui::IconData {
+    eframe::icon_data::from_png_bytes(include_bytes!("../packaging/icon-256.png"))
+        .expect("the icon is a valid PNG")
+}
+
 fn main() -> eframe::Result {
     let opengl = std::env::args().any(|a| a == OPENGL);
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("PowerDC")
-            .with_app_id("powerdc")
+            .with_title("RustyDC")
+            .with_app_id("rustydc")
+            .with_icon(icon())
             .with_inner_size([1180.0, 760.0])
             .with_min_inner_size([860.0, 560.0]),
         renderer: if opengl {
@@ -25,7 +31,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     let result = eframe::run_native(
-        "PowerDC",
+        "RustyDC",
         options,
         Box::new(|cc| Ok(Box::new(app::App::new(cc)))),
     );

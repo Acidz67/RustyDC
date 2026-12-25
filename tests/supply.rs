@@ -1,10 +1,10 @@
 //! End-to-end tests: the real worker, talking real bytes to a simulated supply.
 
-use powerdc::device::{Preset, Protection};
-use powerdc::log::Log;
-use powerdc::program::{Mode, Program, Step};
-use powerdc::sim::{Faults, SimLink, SimSupply};
-use powerdc::worker::{Command, Config, Event, Worker};
+use rustydc::device::{Preset, Protection};
+use rustydc::log::Log;
+use rustydc::program::{Mode, Program, Step};
+use rustydc::sim::{Faults, SimLink, SimSupply};
+use rustydc::worker::{Command, Config, Event, Worker};
 use std::io;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -354,7 +354,7 @@ fn works_through_a_serial_port() {
         explain: Box::new(|e| e.to_string()),
     };
     let worker = Worker::start(
-        Box::new(move || powerdc::ports::open(&name, 9600)),
+        Box::new(move || rustydc::ports::open(&name, 9600)),
         config,
         || (),
     );

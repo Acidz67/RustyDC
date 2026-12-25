@@ -2,7 +2,7 @@
 
 use directories::{ProjectDirs, UserDirs};
 use eframe::egui::ThemePreference;
-use powerdc::program::Program;
+use rustydc::program::Program;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -37,7 +37,7 @@ impl Default for Settings {
 
 fn path() -> Option<PathBuf> {
     Some(
-        ProjectDirs::from("", "", "PowerDC")?
+        ProjectDirs::from("", "", "RustyDC")?
             .config_dir()
             .join("settings.json"),
     )
@@ -63,9 +63,9 @@ impl Settings {
     }
 }
 
-/// Documents/PowerDC, or the nearest thing to it.
+/// Documents/RustyDC, or the nearest thing to it.
 pub fn recordings_folder() -> PathBuf {
     UserDirs::new()
-        .map(|d| d.document_dir().unwrap_or(d.home_dir()).join("PowerDC"))
-        .unwrap_or_else(|| PathBuf::from("PowerDC"))
+        .map(|d| d.document_dir().unwrap_or(d.home_dir()).join("RustyDC"))
+        .unwrap_or_else(|| PathBuf::from("RustyDC"))
 }

@@ -88,7 +88,7 @@ pub struct Client {
     /// Attempts per request, including the first.
     pub attempts: u32,
     /// Quiet time left on the line before each request. Grows when the supply
-    /// misses requests, up to the 40 ms the original software always used.
+    /// misses requests, up to the 40 ms a cautious driver would use.
     gap: Duration,
     last_traffic: Instant,
     log: Log,
@@ -256,8 +256,7 @@ impl Client {
 mod tests {
     use super::*;
 
-    /// Frames copied from the communication log shipped with the original
-    /// software, recorded against a real supply.
+    /// Frames recorded from a real supply.
     #[test]
     fn checksums_match_frames_from_a_real_supply() {
         for frame in [

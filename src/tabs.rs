@@ -4,11 +4,11 @@ use crate::app::{App, amps_color, bad_color, volts_color, watts_color};
 use crate::settings::recordings_folder;
 use eframe::egui::{self, Color32, RichText};
 use egui_plot::{GridInput, GridMark, HoverPosition, Line, Plot, PlotPoints};
-use powerdc::device::{ADDRESS_RANGE, Limits, Measurement, PRESET_MAX_SECONDS};
-use powerdc::log::Log;
-use powerdc::program::{Mode, Step};
-use powerdc::record::{self, Sample, Stats, stats, thin};
-use powerdc::worker::Command;
+use rustydc::device::{ADDRESS_RANGE, Limits, Measurement, PRESET_MAX_SECONDS};
+use rustydc::log::Log;
+use rustydc::program::{Mode, Step};
+use rustydc::record::{self, Sample, Stats, stats, thin};
+use rustydc::worker::Command;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -809,7 +809,7 @@ fn save_log(log: &Log) -> std::io::Result<PathBuf> {
     let folder = recordings_folder();
     std::fs::create_dir_all(&folder)?;
     let name = chrono::Local::now()
-        .format("PowerDC log %Y-%m-%d %H-%M-%S.txt")
+        .format("RustyDC log %Y-%m-%d %H-%M-%S.txt")
         .to_string();
     let path = folder.join(name);
     std::fs::write(&path, log.slice(0..usize::MAX).join("\n"))?;

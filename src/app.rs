@@ -4,14 +4,14 @@
 use crate::settings::{Settings, recordings_folder};
 use crate::tabs::{ChartView, Recordings, Tab};
 use eframe::egui::{self, Color32, RichText};
-use powerdc::device::{
+use rustydc::device::{
     ADDRESS_RANGE, Identity, Measurement, PRESET_COUNT, Preset, Protection, Setpoints, Tripped,
 };
-use powerdc::log::Log;
-use powerdc::ports::{self, Port};
-use powerdc::program::Progress;
-use powerdc::record::{Recorder, Sample};
-use powerdc::worker::{Command, Config, Event, Worker};
+use rustydc::log::Log;
+use rustydc::ports::{self, Port};
+use rustydc::program::Progress;
+use rustydc::record::{Recorder, Sample};
+use rustydc::worker::{Command, Config, Event, Worker};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -682,7 +682,7 @@ impl App {
                         );
                     } else {
                         ui.heading("The output is on");
-                        ui.label("It stays on after PowerDC closes unless you turn it off.");
+                        ui.label("It stays on after RustyDC closes unless you turn it off.");
                     }
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {

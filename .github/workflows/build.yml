@@ -46,29 +46,35 @@ jobs:
       - name: Package for Windows
         if: matrix.name == 'windows'
         shell: bash
-        run: mkdir dist && cp target/release/powerdc.exe dist/PowerDC.exe
+        run: mkdir dist && cp target/release/rustydc.exe dist/RustyDC.exe
 
       - name: Package for Linux
         if: matrix.name == 'linux'
-        run: mkdir dist && tar -czf dist/PowerDC-linux-x86_64.tar.gz -C target/release powerdc
+        run: mkdir dist && tar -czf dist/RustyDC-linux-x86_64.tar.gz -C target/release rustydc
 
       - name: Build and package for macOS
         if: matrix.name == 'macos'
         run: |
           rustup target add x86_64-apple-darwin aarch64-apple-darwin
           cargo build --locked --release --target x86_64-apple-darwin --target aarch64-apple-darwin
-          app=dist/PowerDC.app/Contents
+          app=dist/RustyDC.app/Contents
           mkdir -p "$app/MacOS"
-          lipo -create -output "$app/MacOS/powerdc" target/{x86_64,aarch64}-apple-darwin/release/powerdc
+          lipo -create -output "$app/MacOS/rustydc" target/{x86_64,aarch64}-apple-darwin/release/rustydc
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           sed "s/VERSION/$version/" packaging/Info.plist > "$app/Info.plist"
-          codesign --force --sign - dist/PowerDC.app
-          ditto -c -k --keepParent dist/PowerDC.app dist/PowerDC-macos.zip
-          rm -r dist/PowerDC.app
+          mkdir "$app/Resources" icon.iconset
+          for size in 16 32 128 256 512; do
+            sips -z $size $size packaging/icon.png --out icon.iconset/icon_${size}x${size}.png
+            sips -z $((size * 2)) $((size * 2)) packaging/icon.png --out icon.iconset/icon_${size}x${size}@2x.png
+          done
+          iconutil -c icns icon.iconset -o "$app/Resources/icon.icns"
+          codesign --force --sign - dist/RustyDC.app
+          ditto -c -k --keepParent dist/RustyDC.app dist/RustyDC-macos.zip
+          rm -r dist/RustyDC.app
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PowerDC-${{ matrix.name }}
+          name: RustyDC-${{ matrix.name }}
           path: dist/
           if-no-files-found: error
 
@@ -106,6 +112,6 @@ jobs:
         if: steps.version.outputs.new
         run: >
           gh release create "$TAG" dist/* --target "$GITHUB_SHA"
-          --title "PowerDC ${TAG#v}" --notes-file packaging/release-notes.md
+          --title "RustyDC ${TAG#v}" --notes-file packaging/release-notes.md
         env:
           TAG: ${{ steps.version.outputs.tag }}

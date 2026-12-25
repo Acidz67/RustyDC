@@ -146,7 +146,7 @@ pub fn load(path: &Path) -> Result<Vec<Sample>, String> {
     let mut lines = BufReader::new(file).lines();
     match lines.next() {
         Some(Ok(header)) if header.trim_start_matches('\u{feff}').trim() == HEADER => {}
-        _ => return Err("This is not a PowerDC recording.".into()),
+        _ => return Err("This is not a RustyDC recording.".into()),
     }
     let mut samples = vec![];
     for line in lines {
@@ -289,7 +289,7 @@ mod tests {
     }
 
     fn folder(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("powerdc-test-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rustydc-test-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
     }

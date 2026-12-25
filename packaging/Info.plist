@@ -2,9 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>PowerDC</string>
-  <key>CFBundleIdentifier</key><string>io.github.acidz67.powerdc</string>
-  <key>CFBundleExecutable</key><string>powerdc</string>
+  <key>CFBundleName</key><string>RustyDC</string>
+  <key>CFBundleIdentifier</key><string>io.github.acidz67.rustydc</string>
+  <key>CFBundleExecutable</key><string>rustydc</string>
+  <key>CFBundleIconFile</key><string>icon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>VERSION</string>
   <key>CFBundleVersion</key><string>VERSION</string>

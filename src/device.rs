@@ -1,7 +1,6 @@
 //! What each supply can do, and how its registers are laid out.
 //!
-//! The tables come from the original software's Rules.XML,
-//! DevicesClassInfo.XML and ShortCutKey.XML.
+//! The tables come from the manufacturer's own configuration files.
 
 use crate::modbus::{Client, Error, Result};
 use serde::{Deserialize, Serialize};
@@ -18,7 +17,7 @@ const PRESET_STRIDE: u16 = 0x10;
 
 pub const PRESET_COUNT: usize = 6;
 pub const PRESET_MAX_SECONDS: u16 = 9999;
-/// Addresses the original software accepts.
+/// Addresses the manufacturer allows.
 pub const ADDRESS_RANGE: std::ops::RangeInclusive<u8> = 1..=250;
 
 /// A value held in one register, or in two with the high half first.
@@ -113,7 +112,7 @@ const fn class(
     }
 }
 
-/// The original software hides protection limits on every programmable class.
+/// The manufacturer's files list no protection limits on programmable classes.
 /// They are offered here for KP because the sigrok project found the registers
 /// readable and writable on that class, which is the one the RS305P reports.
 static CLASSES: [Class; 9] = [
@@ -210,7 +209,7 @@ pub struct Limits {
 
 /// Model number, volts, amps, watts.
 ///
-/// The original table lists model 1003 at 5 A. Its own naming scheme and the
+/// The manufacturer's table lists model 1003 at 5 A. Its own naming scheme and the
 /// published specification both say 3 A, so the safer figure is used here.
 static MODELS: [(u16, u16, u16, u16); 26] = [
     (303, 30, 3, 90),
@@ -275,8 +274,8 @@ fn to_value(raw: u32, decimals: u8) -> f64 {
     f64::from(raw) / 10f64.powi(decimals.into())
 }
 
-/// Rounds to the nearest step. The original truncated, so that 0.29 V was
-/// sent as 0.28 V.
+/// Rounds to the nearest step. Truncating would send 0.29 V
+/// as 0.28 V.
 fn to_raw(value: f64, decimals: u8) -> u32 {
     (value * 10f64.powi(decimals.into())).round() as u32
 }
@@ -567,7 +566,7 @@ impl Supply {
         let mut presets = [Preset::default(); PRESET_COUNT];
         for (i, preset) in presets.iter_mut().enumerate() {
             let base = PRESETS + i as u16 * PRESET_STRIDE;
-            // One register at a time, as the original does.
+            // One register at a time: reading a preset whole is untested.
             let mut get = |offset| self.client.read(base + offset, 1).map(|r| r[0]);
             *preset = Preset {
                 voltage: to_value(get(0)?.into(), d.voltage),
