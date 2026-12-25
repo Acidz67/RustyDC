@@ -323,3 +323,50 @@ fn a_silent_port_is_reported() {
     };
     assert!(why.contains("did not answer"), "{why}");
 }
+
+/// Goes through the operating system's serial port code, using a pair of
+/// linked virtual ports with the simulated supply on the far one.
+#[cfg(target_os = "linux")]
+#[test]
+fn works_through_a_serial_port() {
+    use serialport::{SerialPort, TTYPort};
+    use std::io::{Read, Write};
+
+    let (mut far, near) = TTYPort::pair().unwrap();
+    let name = near.name().unwrap();
+    far.set_timeout(Duration::from_secs(5)).unwrap();
+    std::thread::spawn(move || {
+        let mut supply = SimLink::new(SimSupply::rs305p());
+        let mut request = [0; 8];
+        while far.read_exact(&mut request).is_ok() {
+            supply.write_all(&request).unwrap();
+            let mut buffer = [0; 64];
+            while let Ok(n) = supply.read(&mut buffer) {
+                far.write_all(&buffer[..n]).unwrap();
+            }
+        }
+    });
+
+    let config = Config {
+        address: 1,
+        interval: Duration::from_millis(10),
+        log: Log::default(),
+        explain: Box::new(|e| e.to_string()),
+    };
+    let worker = Worker::start(
+        Box::new(move || powerdc::ports::open(&name, 9600)),
+        config,
+        || (),
+    );
+    worker.send(Command::Voltage(4.0));
+    worker.send(Command::Output(true));
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < deadline {
+        match worker.wait_event(Duration::from_millis(100)) {
+            Some(Event::Sample(_, m)) if m.voltage == 4.0 && m.current == 0.5 => return,
+            Some(e @ (Event::Closed(_) | Event::Lost(_) | Event::Failed(_))) => panic!("{e:?}"),
+            _ => {}
+        }
+    }
+    panic!("no reading arrived");
+}
