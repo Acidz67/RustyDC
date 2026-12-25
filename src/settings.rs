@@ -2,6 +2,7 @@
 
 use directories::{ProjectDirs, UserDirs};
 use eframe::egui::ThemePreference;
+use rustydc::device::PRESET_COUNT;
 use rustydc::program::Program;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -18,6 +19,9 @@ pub struct Settings {
     pub theme: ThemePreference,
     pub program: Program,
     pub saved_programs: BTreeMap<String, Program>,
+    /// Names for M1 to M6. The supply has nowhere to keep them, so they are
+    /// kept here, separately for each model and address.
+    pub preset_names: BTreeMap<String, [String; PRESET_COUNT]>,
 }
 
 impl Default for Settings {
@@ -31,6 +35,7 @@ impl Default for Settings {
             theme: ThemePreference::System,
             program: Program::default(),
             saved_programs: BTreeMap::new(),
+            preset_names: BTreeMap::new(),
         }
     }
 }

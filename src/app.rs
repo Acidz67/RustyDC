@@ -2,7 +2,7 @@
 //! `tabs.rs`.
 
 use crate::settings::{Settings, recordings_folder};
-use crate::tabs::{ChartView, Recordings, Tab};
+use crate::tabs::{ChartView, Recordings, Tab, names_key};
 use eframe::egui::{self, Color32, RichText};
 use rustydc::device::{
     ADDRESS_RANGE, Identity, Measurement, PRESET_COUNT, Preset, Protection, Setpoints, Tripped,
@@ -103,6 +103,8 @@ pub struct App {
     pub chart: ChartView,
     pub recordings: Recordings,
     pub preset_edits: Option<[Preset; PRESET_COUNT]>,
+    /// A preset waiting for a yes, because it raises a live output.
+    pub preset_to_confirm: Option<(String, Preset)>,
     pub program_name: String,
     pub new_address: u8,
     closing: Closing,
@@ -178,6 +180,7 @@ impl App {
             chart: ChartView::default(),
             recordings: Recordings::default(),
             preset_edits: None,
+            preset_to_confirm: None,
             program_name: String::new(),
             new_address: 1,
             closing: Closing::No,
@@ -210,6 +213,7 @@ impl App {
         self.set_current.edited = false;
         self.protection = ProtectionEntry::default();
         self.preset_edits = None;
+        self.preset_to_confirm = None;
         self.notice = None;
         self.new_address = self.settings.address;
         let baud = self.settings.baud;
@@ -318,7 +322,16 @@ impl App {
                 self.preset_edits.get_or_insert(p);
             }
             Event::Program(progress) => self.state.progress = progress,
-            Event::AddressChanged(address) => self.settings.address = address,
+            Event::AddressChanged(address) => {
+                // The preset names belong to the supply, so they move with it.
+                if let Some(id) = &self.state.identity {
+                    let names = &mut self.settings.preset_names;
+                    if let Some(moved) = names.remove(&names_key(id, self.settings.address)) {
+                        names.insert(names_key(id, address), moved);
+                    }
+                }
+                self.settings.address = address;
+            }
             Event::Done(text) => self.tell(text, false),
             Event::Failed(text) => self.tell(text, true),
             Event::Lost(why) => {

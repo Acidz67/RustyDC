@@ -4,7 +4,7 @@ use crate::app::{App, amps_color, bad_color, volts_color, watts_color};
 use crate::settings::recordings_folder;
 use eframe::egui::{self, Color32, RichText};
 use egui_plot::{GridInput, GridMark, HoverPosition, Line, Plot, PlotPoints};
-use rustydc::device::{ADDRESS_RANGE, Limits, Measurement, PRESET_MAX_SECONDS};
+use rustydc::device::{ADDRESS_RANGE, Identity, Limits, Measurement, PRESET_MAX_SECONDS, Preset};
 use rustydc::log::Log;
 use rustydc::program::{Mode, Step};
 use rustydc::record::{self, Sample, Stats, stats, thin};
@@ -578,18 +578,40 @@ impl App {
             self.state.presets_requested = true;
             self.send(Command::ReadPresets);
         }
+        let key = names_key(id, self.settings.address);
+        let mut names = self
+            .settings
+            .preset_names
+            .get(&key)
+            .cloned()
+            .unwrap_or_default();
+        let names_before = names.clone();
+        // Raising a live output could damage whatever is connected.
+        let raises = |p: &Preset| {
+            self.state.output != Some(false)
+                && self
+                    .state
+                    .setpoints
+                    .is_none_or(|now| p.voltage > now.voltage)
+        };
         let mut commands = vec![];
         if let (Some(edits), Some(stored)) = (&mut self.preset_edits, &self.state.presets) {
             egui::Grid::new("presets")
                 .striped(true)
                 .spacing([14.0, 8.0])
                 .show(ui, |ui| {
-                    for title in ["", "Voltage", "Current", "Time", "In list", "", ""] {
+                    for title in ["", "Name", "Voltage", "Current", "Time", "In list", "", ""] {
                         ui.weak(title);
                     }
                     ui.end_row();
                     for (i, (edit, stored)) in edits.iter_mut().zip(stored).enumerate() {
                         ui.strong(format!("M{}", i + 1));
+                        ui.add_sized(
+                            [170.0, 26.0],
+                            egui::TextEdit::singleline(&mut names[i])
+                                .hint_text("Add a name")
+                                .char_limit(40),
+                        );
                         ui.add(number(&mut edit.voltage, limits.voltage, vd, " V"));
                         ui.add(number(&mut edit.current, limits.current, ad, " A"));
                         ui.add(
@@ -611,8 +633,17 @@ impl App {
                             )
                             .clicked()
                         {
-                            commands.push(Command::Current(edit.current));
-                            commands.push(Command::Voltage(edit.voltage));
+                            if raises(edit) {
+                                let name = names[i].trim();
+                                let title = if name.is_empty() {
+                                    format!("M{}", i + 1)
+                                } else {
+                                    format!("M{}, {name}", i + 1)
+                                };
+                                self.preset_to_confirm = Some((title, *edit));
+                            } else {
+                                commands.extend(use_preset(edit));
+                            }
                         }
                         ui.end_row();
                     }
@@ -626,7 +657,38 @@ impl App {
             self.state.presets = None;
             commands.push(Command::ReadPresets);
         }
+        ui.weak("Names are kept on this computer. The supply itself only shows M1 to M6.");
         ui.weak("Time and In list are for the supply's own list mode, started on its front panel.");
+        if names != names_before {
+            self.settings.preset_names.insert(key, names);
+        }
+        if let Some((title, preset)) = &self.preset_to_confirm {
+            let mut answer = None;
+            egui::Modal::new(egui::Id::unique("use preset")).show(ui.ctx(), |ui| {
+                ui.set_width(380.0);
+                ui.heading("The output is on");
+                ui.label(format!(
+                    "Using {title} raises it to {:.vd$} V, {:.ad$} A straight away. Check that \
+                     what is connected can take that.",
+                    preset.voltage, preset.current,
+                ));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button("Use it").clicked() {
+                        answer = Some(true);
+                    }
+                    if ui.button("Cancel").clicked() {
+                        answer = Some(false);
+                    }
+                });
+            });
+            if answer == Some(true) {
+                commands.extend(use_preset(preset));
+            }
+            if answer.is_some() {
+                self.preset_to_confirm = None;
+            }
+        }
         for command in commands {
             self.send(command);
         }
@@ -803,6 +865,18 @@ impl App {
                 }
             });
     }
+}
+
+fn use_preset(preset: &Preset) -> [Command; 2] {
+    [
+        Command::Current(preset.current),
+        Command::Voltage(preset.voltage),
+    ]
+}
+
+/// Supplies have no serial number, so model and address must do.
+pub fn names_key(id: &Identity, address: u8) -> String {
+    format!("{}{} at {address}", id.class_id, id.model)
 }
 
 fn save_log(log: &Log) -> std::io::Result<PathBuf> {

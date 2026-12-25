@@ -14,7 +14,7 @@ eTommens-made supplies. It needs nothing else installed.
   over-voltage, over-current and over-power limits.
 - Runs timed programs: fixed steps, or constant power by varying voltage or
   current.
-- Edits the presets stored in the supply (M1 to M6).
+- Edits the presets stored in the supply (M1 to M6), and lets you name them.
 - Records to CSV files, and opens them again with averages, mAh and Wh.
 - Reconnects by itself if the cable is pulled out.
 
