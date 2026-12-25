@@ -6,6 +6,7 @@
 pub mod device;
 pub mod log;
 pub mod modbus;
+pub mod overlay;
 pub mod ports;
 pub mod program;
 pub mod record;

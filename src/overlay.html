@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>RustyDC overlay</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #readings {
+    display: flex; gap: 0.7em; padding: 0.15em 0.4em; border-radius: 0.2em;
+    /* Fills the source, whatever size it is given in OBS. */
+    font: 700 min(calc(100vw / var(--chars)), 62vh) Consolas, Menlo, "DejaVu Sans Mono", monospace;
+    white-space: pre;
+    /* Keeps the figures readable over a bright picture. */
+    text-shadow: 0 0 0.08em #000, 0 0.03em 0.12em #000;
+  }
+  #readings.background { background: rgb(20 20 20 / 80%); text-shadow: none; }
+  #volts { color: #F2B13C; }
+  #amps { color: #4CC9BD; }
+  #watts { color: #B39BF5; }
+  [hidden] { display: none; }
+</style>
+<div id="readings"><span id="volts"></span><span id="amps"></span><span id="watts"></span></div>
+<script>
+  const byId = id => document.getElementById(id);
+  const names = ["volts", "amps", "watts"];
+  const units = { volts: "V", amps: "A", watts: "W" };
+  function show(state) {
+    let characters = 0;
+    for (const name of names) {
+      const value = state[name];
+      byId(name).hidden = name === "watts" && !state.show_watts;
+      // Padded so that the text does not jump about as digits come and go.
+      const text = `${value ?? "--"}`.padStart(name === "watts" ? 7 : 5) + " " + units[name];
+      byId(name).textContent = text;
+      if (!byId(name).hidden) characters += text.length + 1.3;
+    }
+    byId("readings").classList.toggle("background", state.background);
+    // A monospace character is about 0.6 wide for each 1 of its height.
+    byId("readings").style.setProperty("--chars", characters * 0.6);
+  }
+  let latest = { show_watts: false, background: false };
+  show(latest);
+  // Reconnects by itself if RustyDC is closed and opened again.
+  const events = new EventSource("events");
+  events.onmessage = event => show(latest = JSON.parse(event.data));
+  events.onerror = () => show({ ...latest, volts: null, amps: null, watts: null });
+</script>
+</html>

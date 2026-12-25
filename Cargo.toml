@@ -1,6 +1,6 @@
 [package]
 name = "rustydc"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Control for programmable bench power supplies (Rockseed RS305P and relatives)"

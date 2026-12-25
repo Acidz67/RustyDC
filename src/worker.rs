@@ -5,6 +5,7 @@ use crate::device::{
 };
 use crate::log::Log;
 use crate::modbus::{Client, Error, Link};
+use crate::overlay::Live;
 use crate::program::{Action, Program, Progress, Runner};
 use std::io;
 use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
@@ -53,6 +54,8 @@ pub struct Config {
     pub address: u8,
     pub interval: Duration,
     pub log: Log,
+    /// Kept up to date for the overlay.
+    pub live: Live,
     /// Turns a failure to open the port into something helpful.
     pub explain: Box<dyn Fn(&io::Error) -> String + Send>,
 }
@@ -70,7 +73,9 @@ impl Worker {
         let (commands, command_rx) = channel();
         let (event_tx, events) = channel();
         let thread = std::thread::spawn(move || {
+            let live = config.live.clone();
             let emit = move |event| {
+                keep_live(&live, &event);
                 let _ = event_tx.send(event);
                 wake();
             };
@@ -549,6 +554,15 @@ impl Session {
         self.off_readings = 0;
         self.runner = Some(runner);
         Ok(())
+    }
+}
+
+fn keep_live(live: &Live, event: &Event) {
+    match event {
+        Event::Connected(identity) => live.set_decimals(identity.decimals),
+        Event::Sample(_, m) => live.set_reading(Some(*m)),
+        Event::Lost(_) | Event::Closed(_) => live.set_reading(None),
+        _ => {}
     }
 }
 

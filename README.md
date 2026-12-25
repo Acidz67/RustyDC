@@ -16,6 +16,7 @@ eTommens-made supplies. It needs nothing else installed.
   current.
 - Edits the presets stored in the supply (M1 to M6), and lets you name them.
 - Records to CSV files, and opens them again with averages, mAh and Wh.
+- Shows live volts and amps in OBS Studio.
 - Reconnects by itself if the cable is pulled out.
 
 Choose **Simulated RS305P** in the port list to try it without a supply.
@@ -35,6 +36,21 @@ These use the built-in simulated supply.
 **Recordings**: open a CSV recording to see it with its averages, mAh and Wh.
 
 ![A recording with its statistics](docs/recordings.png)
+
+## Showing the readings in OBS Studio
+
+1. In RustyDC, open the **OBS** tab and turn on the OBS source.
+2. In OBS, under Sources, press **+** and choose **Browser**.
+3. Paste the address from RustyDC into **URL**, and set the width to 700 and
+   the height to 120.
+
+![The volts and amps as OBS shows them](docs/overlay.png)
+
+![The OBS tab](docs/obs.png)
+
+The background is transparent. Power and a dark panel can be turned on in
+RustyDC. OBS has to run on the same computer, and RustyDC has to stay open. The
+page only shows readings: nothing can control the supply through it.
 
 ## Supported supplies
 

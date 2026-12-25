@@ -19,6 +19,7 @@ pub enum Tab {
     Presets,
     Recordings,
     Supply,
+    Obs,
     Log,
 }
 
@@ -250,6 +251,7 @@ impl App {
                 (Tab::Presets, "Presets"),
                 (Tab::Recordings, "Recordings"),
                 (Tab::Supply, "Supply"),
+                (Tab::Obs, "OBS"),
                 (Tab::Log, "Log"),
             ] {
                 ui.selectable_value(&mut self.tab, tab, RichText::new(name).size(15.0));
@@ -262,6 +264,7 @@ impl App {
             Tab::Presets => self.presets_tab(ui),
             Tab::Recordings => self.recordings_tab(ui),
             Tab::Supply => self.supply_tab(ui),
+            Tab::Obs => self.obs_tab(ui),
             Tab::Log => self.log_tab(ui),
         }
     }
@@ -833,6 +836,59 @@ impl App {
                 self.send(Command::Address(self.new_address));
             }
         });
+    }
+
+    fn obs_tab(&mut self, ui: &mut egui::Ui) {
+        ui.label("Show the live volts and amps in OBS Studio, on this computer.");
+        ui.add_space(4.0);
+        if ui
+            .checkbox(&mut self.settings.overlay_on, "Turn on the OBS source")
+            .changed()
+        {
+            if self.settings.overlay_on {
+                self.start_overlay();
+            } else {
+                self.overlay = None;
+            }
+        }
+        let style = &mut self.settings.overlay_style;
+        let before = *style;
+        ui.checkbox(&mut style.show_watts, "Show power too");
+        ui.checkbox(&mut style.background, "Dark background behind the figures");
+        if *style != before {
+            self.live.set_style(*style);
+        }
+        ui.add_enabled_ui(self.overlay.is_none(), |ui| {
+            ui.horizontal(|ui| {
+                ui.label("Port");
+                ui.add(egui::DragValue::new(&mut self.settings.overlay_port).range(1024..=65535))
+                    .on_hover_text("Only change this if another program already uses it");
+            });
+        });
+        ui.separator();
+        let Some(url) = self.overlay.as_ref().map(|o| o.url()) else {
+            ui.weak("Turn it on to get the address for OBS.");
+            return;
+        };
+        ui.horizontal(|ui| {
+            ui.label("Address");
+            ui.add(egui::Label::new(RichText::new(&url).monospace().size(16.0)).selectable(true));
+            if ui.button("Copy").clicked() {
+                ui.ctx().copy_text(url.clone());
+            }
+            if ui.button("Preview").clicked()
+                && let Err(e) = open::that_detached(&url)
+            {
+                self.tell(format!("The browser could not be opened: {e}"), true);
+            }
+        });
+        ui.add_space(4.0);
+        ui.label("1.  In OBS, under Sources, press + and choose Browser.");
+        ui.label("2.  Paste the address into URL.");
+        ui.label("3.  Set Width to 700 and Height to 120, then press OK.");
+        ui.add_space(4.0);
+        ui.weak("Keep RustyDC open while you stream. It can be minimised.");
+        ui.weak("The page can only show readings. Nothing can control the supply through it.");
     }
 
     fn log_tab(&mut self, ui: &mut egui::Ui) {

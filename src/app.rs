@@ -8,6 +8,7 @@ use rustydc::device::{
     ADDRESS_RANGE, Identity, Measurement, PRESET_COUNT, Preset, Protection, Setpoints, Tripped,
 };
 use rustydc::log::Log;
+use rustydc::overlay::{Live, Overlay};
 use rustydc::ports::{self, Port};
 use rustydc::program::Progress;
 use rustydc::record::{Recorder, Sample};
@@ -99,6 +100,8 @@ pub struct App {
     pub recorder: Option<Recorder>,
     notice: Option<Notice>,
     pub log: Log,
+    pub live: Live,
+    pub overlay: Option<Overlay>,
     pub tab: Tab,
     pub chart: ChartView,
     pub recordings: Recordings,
@@ -157,7 +160,7 @@ impl App {
         });
         let found = Arc::new(Mutex::new(ports::list()));
         watch_ports(Arc::downgrade(&found), cc.egui_ctx.clone());
-        Self {
+        let mut app = Self {
             saved_settings: settings.clone(),
             settings,
             settings_checked: Instant::now(),
@@ -176,6 +179,8 @@ impl App {
             recorder: None,
             notice: None,
             log: Log::default(),
+            live: Live::default(),
+            overlay: None,
             tab: Tab::Chart,
             chart: ChartView::default(),
             recordings: Recordings::default(),
@@ -184,7 +189,12 @@ impl App {
             program_name: String::new(),
             new_address: 1,
             closing: Closing::No,
+        };
+        app.live.set_style(app.settings.overlay_style);
+        if app.settings.overlay_on {
+            app.start_overlay();
         }
+        app
     }
 
     pub fn online(&self) -> bool {
@@ -226,6 +236,7 @@ impl App {
             address: self.settings.address,
             interval: Duration::from_millis(self.settings.interval_ms),
             log: self.log.clone(),
+            live: self.live.clone(),
             explain: Box::new(move |e| ports::explain_open_error(&name, e)),
         };
         let ctx = ctx.clone();
@@ -266,6 +277,25 @@ impl App {
             Err(e) => self.tell(format!("The recording could not be finished: {e}"), true),
         }
         self.recordings.stale = true;
+    }
+
+    pub fn start_overlay(&mut self) {
+        // Stop the old one first, in case it holds the same port.
+        self.overlay = None;
+        let port = self.settings.overlay_port;
+        match Overlay::start(port, self.live.clone()) {
+            Ok(overlay) => self.overlay = Some(overlay),
+            Err(e) => {
+                self.settings.overlay_on = false;
+                self.tell(
+                    format!(
+                        "The OBS source could not start on port {port}: {e}. Another program, or \
+                         a second RustyDC window, may be using it. Try another number."
+                    ),
+                    true,
+                );
+            }
+        }
     }
 
     pub fn clear_chart(&mut self) {

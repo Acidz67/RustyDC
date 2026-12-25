@@ -3,6 +3,7 @@
 use directories::{ProjectDirs, UserDirs};
 use eframe::egui::ThemePreference;
 use rustydc::device::PRESET_COUNT;
+use rustydc::overlay::Style;
 use rustydc::program::Program;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -16,6 +17,9 @@ pub struct Settings {
     pub address: u8,
     pub interval_ms: u64,
     pub record_only_changes: bool,
+    pub overlay_on: bool,
+    pub overlay_port: u16,
+    pub overlay_style: Style,
     pub theme: ThemePreference,
     pub program: Program,
     pub saved_programs: BTreeMap<String, Program>,
@@ -32,6 +36,9 @@ impl Default for Settings {
             address: 1,
             interval_ms: 100,
             record_only_changes: false,
+            overlay_on: false,
+            overlay_port: 8305,
+            overlay_style: Style::default(),
             theme: ThemePreference::System,
             program: Program::default(),
             saved_programs: BTreeMap::new(),

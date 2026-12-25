@@ -2,6 +2,7 @@
 
 use rustydc::device::{Preset, Protection};
 use rustydc::log::Log;
+use rustydc::overlay::Live;
 use rustydc::program::{Mode, Program, Step};
 use rustydc::sim::{Faults, SimLink, SimSupply};
 use rustydc::worker::{Command, Config, Event, Worker};
@@ -24,6 +25,7 @@ impl Bench {
             address: 1,
             interval: Duration::from_millis(10),
             log: Log::default(),
+            live: Live::default(),
             explain: Box::new(|e| e.to_string()),
         };
         let open = Box::new(move || {
@@ -351,6 +353,7 @@ fn works_through_a_serial_port() {
         address: 1,
         interval: Duration::from_millis(10),
         log: Log::default(),
+        live: Live::default(),
         explain: Box::new(|e| e.to_string()),
     };
     let worker = Worker::start(
