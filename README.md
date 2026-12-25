@@ -5,7 +5,7 @@ Control a programmable bench power supply from Windows, Linux or macOS.
 A fast, small desktop app written in Rust, for Rockseed and other
 eTommens-made supplies. It needs nothing else installed.
 
-![The RustyDC window](docs/screenshot.png)
+![Live readings and charts while a program runs](docs/chart.png)
 
 ## What it does
 
@@ -19,6 +19,22 @@ eTommens-made supplies. It needs nothing else installed.
 - Reconnects by itself if the cable is pulled out.
 
 Choose **Simulated RS305P** in the port list to try it without a supply.
+
+## Screenshots
+
+These use the built-in simulated supply.
+
+**Program**: steps with fixed settings, or a power to hold.
+
+![A five-step program running](docs/program.png)
+
+**Presets**: M1 to M6 as stored in the supply, with your own names.
+
+![Six presets, four of them named](docs/presets.png)
+
+**Recordings**: open a CSV recording to see it with its averages, mAh and Wh.
+
+![A recording with its statistics](docs/recordings.png)
 
 ## Supported supplies
 
