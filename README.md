@@ -39,11 +39,12 @@ So far this has only been tested against a simulated supply, not a real one.
 
 ## Installing
 
-Each push to `main` builds all three versions: open the newest run under
-**Actions** and download from **Artifacts**.
+Download the newest version from
+[Releases](https://github.com/Acidz67/RustyDC/releases/latest).
 
 - **Windows**: run `PowerDC.exe`. If no port appears when the supply is plugged
-  in, install the CH340 driver from WCH.
+  in, install the CH340 driver from WCH. The program is not signed, so Windows
+  may warn you the first time: choose More info, then Run anyway.
 - **Linux**: unpack and run `powerdc`. If the port cannot be opened, run
   `sudo usermod -aG dialout $USER` (the group is `uucp` on Arch), then log out
   and back in.
@@ -61,6 +62,9 @@ Install Rust 1.95 or later, and on Linux `libudev-dev` and `pkg-config`. Then:
 cargo run --release
 cargo test
 ```
+
+To publish a new version, raise `version` in `Cargo.toml` and push to `main`.
+GitHub builds all three programs and adds them to Releases.
 
 ## Differences from the original
 
