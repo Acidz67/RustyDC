@@ -1,0 +1,89 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Keeps macOS from refusing to start the app on older versions.
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows, os: windows-latest }
+          # The oldest available, so the program runs on older systems too.
+          - { name: linux, os: ubuntu-22.04 }
+          - { name: macos, os: macos-latest }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux libraries
+        if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config
+
+      - name: Rust
+        run: rustup update stable && rustup default stable
+
+      - name: Test
+        run: cargo test --locked --lib --tests
+
+      - name: Build
+        if: matrix.name != 'macos'
+        run: cargo build --locked --release
+
+      - name: Package for Windows
+        if: matrix.name == 'windows'
+        shell: bash
+        run: mkdir dist && cp target/release/powerdc.exe dist/PowerDC.exe
+
+      - name: Package for Linux
+        if: matrix.name == 'linux'
+        run: mkdir dist && tar -czf dist/PowerDC-linux-x86_64.tar.gz -C target/release powerdc
+
+      - name: Build and package for macOS
+        if: matrix.name == 'macos'
+        run: |
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          cargo build --locked --release --target x86_64-apple-darwin --target aarch64-apple-darwin
+          app=dist/PowerDC.app/Contents
+          mkdir -p "$app/MacOS"
+          lipo -create -output "$app/MacOS/powerdc" target/{x86_64,aarch64}-apple-darwin/release/powerdc
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          sed "s/VERSION/$version/" packaging/Info.plist > "$app/Info.plist"
+          codesign --force --sign - dist/PowerDC.app
+          ditto -c -k --keepParent dist/PowerDC.app dist/PowerDC-macos.zip
+          rm -r dist/PowerDC.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PowerDC-${{ matrix.name }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,27 @@
+[package]
+name = "powerdc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Control for programmable bench power supplies (Rockseed RS305P and relatives)"
+repository = "https://github.com/Acidz67/RustyDC"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+directories = "6"
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "wayland", "wgpu", "x11"] }
+# Only listed to turn on saving of the theme choice.
+egui = { version = "0.38", default-features = false, features = ["serde"] }
+egui_plot = "0.39"
+open = "5"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serialport = "4"
+
+[profile.release]
+strip = true
+
+# Optimise dependencies in debug builds, or the window is sluggish.
+[profile.dev.package."*"]
+opt-level = 2
