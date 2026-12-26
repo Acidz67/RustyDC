@@ -1,0 +1,17 @@
+partdown 3
+part "M3 x 6 nylon pan head screw" {
+  material "Nylon" (density: 1140 kg/m3)
+  color "#ece9df"
+  bought
+  designation "ISO 7045 M3 x 6"
+  // Shank
+  sketch shank_plan on xy { outline = circle(d: 2.5 mm) }
+  shank = extrude(shank_plan, 6 mm, down: true)
+  // Head
+  sketch head_plan on xy { outline = circle(d: 5.6 mm) }
+  head = extrude(head_plan, 2.2 mm)
+  dome = fillet(edges(head.top, head.sides), 1 mm)
+  sketch drive_plan on head.top { outline = rect(3 mm, 0.7 mm) + rect(0.7 mm, 3 mm) }
+  drive = cut(drive_plan, depth: 1.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

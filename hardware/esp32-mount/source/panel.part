@@ -1,0 +1,17 @@
+partdown 3
+part "Rear panel (section)" {
+  // rough: a small piece of the supply's panel, shaped from photos
+  use mount = part("mount.part")
+  material "1018 steel"
+  color "#1f4f57"
+  bought
+  param thick = 1 mm in 0.8..2 mm "Panel thickness"
+  sketch plan on xz {
+    outline = rect(25 mm, 56 mm, center: [1.5 mm, 0])
+    opening = polygon([[5.5 mm, 10 mm], [-5.5 mm, 8.5 mm], [-5.5 mm, -8.5 mm], [5.5 mm, -10 mm]], corner: 1.5 mm)
+    holes = repeat(circle(d: 3.3 mm), at: [[0, mount.hole_gap / 2], [0, -mount.hole_gap / 2]])
+    sheet = outline - opening - holes
+  }
+  sheet = extrude(plan, thick)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

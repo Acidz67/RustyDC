@@ -1,0 +1,11 @@
+partdown 3
+part "M3 nylon nut" {
+  material "Nylon" (density: 1140 kg/m3)
+  color "#ece9df"
+  bought
+  designation "ISO 4032 M3"
+  // Hex nut
+  sketch plan on xy { outline = turn(ngon(6, across: 5.5 mm), 30 deg) - circle(d: 2.6 mm) }
+  nut = extrude(plan, 2.4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

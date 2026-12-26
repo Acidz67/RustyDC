@@ -98,6 +98,11 @@ cargo test
 To publish a new version, raise `version` in `Cargo.toml` and push to `main`.
 GitHub builds all three programs and adds them to Releases.
 
+## 3D printed ESP32 mount
+
+An untested draft of a holder for an ESP32 inside the RS305P is in
+[hardware/esp32-mount](hardware/esp32-mount/README.md).
+
 ## Good to know
 
 - Each window controls one supply. Open the app again for a second one.

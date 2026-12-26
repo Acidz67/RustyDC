@@ -1,0 +1,41 @@
+partdown 3
+part "ESP32 D1 mini board" {
+  // rough: shape is from a photo of the board, and length and width are the usual listed sizes until measured
+  material "FR4" (density: 1850 kg/m3)
+  color "#1f4a86"
+  bought
+  param length = 39 mm in 25..70 mm "Board length"
+  param width = 31.4 mm in 20..54 mm "Board width"
+  param thick = 1.6 mm in 0.8..2 mm "Board thickness"
+  param module_h = 3.2 mm in 1..6 mm "Tallest part on the front"
+  param usb_h = 2.7 mm in 2..4 mm "USB socket height"
+  // Circuit board, antenna end toward the panel
+  sketch pcb_plan on yz(-thick) {
+    outline = polygon([[3 mm, -width / 2], [length - 6 mm, -width / 2], [length - 6 mm, -width / 2 + 4.5 mm], [length, -width / 2 + 4.5 mm], [length, width / 2], [3 mm, width / 2], [0, width / 2 - 3 mm], [0, -width / 2 + 3 mm]])
+  }
+  pcb = extrude(pcb_plan, thick)
+  // Radio module's own small board, with the antenna at its front end
+  sketch module_plan on yz { outline = rect(25.5 mm, 18 mm, center: [13 mm, 0]) }
+  module = extrude(module_plan, 0.8 mm)
+  // Metal can over the radio, behind the antenna
+  sketch can_plan on yz(0.8 mm) { outline = rect(17.6 mm, 15.8 mm, center: [16.2 mm, 0], corner: 0.5 mm) }
+  can = extrude(can_plan, module_h - 0.8 mm)
+  color can "#b9bec4"
+  // Antenna track
+  sketch track_plan on yz(0.8 mm) {
+    outline = stroke([[1.2 mm, -7 mm], [5.4 mm, -7 mm], [5.4 mm, -4 mm], [1.6 mm, -4 mm], [1.6 mm, -1 mm], [5.4 mm, -1 mm], [5.4 mm, 2 mm], [1.6 mm, 2 mm], [1.6 mm, 7 mm]], width: 0.6 mm)
+  }
+  track = extrude(track_plan, 0.05 mm)
+  color track "#d9a441"
+  // USB socket at the back edge, unused once fitted
+  sketch usb_plan on yz { outline = rect(5.5 mm, 7.6 mm, center: [length - 1.7 mm, 0]) }
+  usb = extrude(usb_plan, usb_h)
+  color usb "#b9bec4"
+  // Reset button beside the notch
+  sketch reset_plan on yz { outline = rect(3 mm, 4.4 mm, center: [length - 1.5 mm, -width / 2 + 7 mm]) }
+  reset = extrude(reset_plan, 1.8 mm)
+  color reset "#ece9df"
+  // Pin rows
+  pins = hole(pcb.right, at: mirrored(grid(center: [length - 20 mm, width / 2 - 2.6 mm], count: [9, 2], step: [2.54 mm, 2.54 mm]), across: x), d: 1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
