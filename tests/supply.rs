@@ -27,6 +27,7 @@ impl Bench {
             log: Log::default(),
             live: Live::default(),
             explain: Box::new(|e| e.to_string()),
+            if_silent: String::new(),
         };
         let open = Box::new(move || {
             if f.lock().unwrap().unplugged {
@@ -355,6 +356,7 @@ fn works_through_a_serial_port() {
         log: Log::default(),
         live: Live::default(),
         explain: Box::new(|e| e.to_string()),
+        if_silent: String::new(),
     };
     let worker = Worker::start(
         Box::new(move || rustydc::ports::open(&name, 9600)),

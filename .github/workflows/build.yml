@@ -78,10 +78,30 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: ESP32 support
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+
+      - name: Compile
+        run: |
+          sed -i 's/WIFI_NAME ""/WIFI_NAME "test"/; s/BRIDGE_PASSWORD ""/BRIDGE_PASSWORD "only for testing"/' firmware/rustydc_bridge/config.h
+          arduino-cli compile --warnings all --fqbn esp32:esp32:d1_mini32 firmware/rustydc_bridge
+
   # Publishes a release whenever the version in Cargo.toml is a new one.
   release:
     if: github.event_name == 'push'
-    needs: build
+    needs: [build, firmware]
     runs-on: ubuntu-latest
     permissions:
       contents: write

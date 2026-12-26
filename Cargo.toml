@@ -1,6 +1,6 @@
 [package]
 name = "rustydc"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Control for programmable bench power supplies (Rockseed RS305P and relatives)"
@@ -13,11 +13,13 @@ eframe = { version = "0.38", default-features = false, features = ["accesskit", 
 # Only listed to turn on saving of the theme choice.
 egui = { version = "0.38", default-features = false, features = ["serde"] }
 egui_plot = "0.39"
+hmac = "0.13.0"
 open = "5"
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serialport = "4"
+sha2 = "0.11.3"
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"

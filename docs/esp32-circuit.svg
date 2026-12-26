@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1c1f24">
+<title>Circuit between the supply and the ESP32</title>
+<desc>Blue goes to VCC. Yellow goes straight to IO17. Black goes through 1k to IO16, and 2k joins IO16 to ground. Red goes to GND.</desc>
+<rect width="860" height="440" fill="#ffffff"/>
+<text x="30" y="36" font-size="20" font-weight="600">Supply to ESP32</text>
+<rect x="30" y="60" width="190" height="340" rx="8" fill="#f3f5f8" stroke="#5b6370"/>
+<text x="125" y="88" text-anchor="middle" font-weight="600">Plug in the supply</text>
+<rect x="650" y="60" width="180" height="340" rx="8" fill="#f3f5f8" stroke="#5b6370"/>
+<text x="740" y="88" text-anchor="middle" font-weight="600">ESP32 D1 Mini</text>
+<path d="M220 130H650" fill="none" stroke="#1565c0" stroke-width="4" stroke-linejoin="round"/>
+<path d="M220 195H650" fill="none" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/>
+<path d="M220 260H650" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<path d="M220 360H650" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<path d="M540 260V360" fill="none" stroke="#5b6370" stroke-width="4" stroke-linejoin="round"/>
+<text x="45" y="130" font-weight="600">Blue (V)</text>
+<text x="45" y="148" font-size="13" fill="#5b6370">5 V power</text>
+<text x="45" y="195" font-weight="600">Yellow (R)</text>
+<text x="45" y="213" font-size="13" fill="#5b6370">data into the supply</text>
+<text x="45" y="260" font-weight="600">Black (T)</text>
+<text x="45" y="278" font-size="13" fill="#5b6370">data out, 5 V</text>
+<text x="45" y="360" font-weight="600">Red (G)</text>
+<text x="45" y="378" font-size="13" fill="#5b6370">ground</text>
+<text x="665" y="130" font-weight="600">VCC</text>
+<text x="665" y="148" font-size="13" fill="#5b6370">5 V, not 3V3</text>
+<text x="665" y="195" font-weight="600">IO17</text>
+<text x="665" y="213" font-size="13" fill="#5b6370">transmit</text>
+<text x="665" y="260" font-weight="600">IO16</text>
+<text x="665" y="278" font-size="13" fill="#5b6370">receive, 3.3 V</text>
+<text x="665" y="365" font-weight="600">GND</text>
+<text x="665" y="378" font-size="13" fill="#5b6370"></text>
+<rect x="350" y="246" width="90" height="28" rx="4" fill="#fff" stroke="#1c1f24" stroke-width="2"/>
+<text x="395" y="265" text-anchor="middle" font-weight="600">1k</text>
+<rect x="526" y="282" width="28" height="56" rx="4" fill="#fff" stroke="#1c1f24" stroke-width="2"/>
+<text x="540" y="315" text-anchor="middle" font-weight="600">2k</text>
+<circle cx="540" cy="260" r="6" fill="#1c1f24"/>
+<circle cx="540" cy="360" r="6" fill="#1c1f24"/>
+</svg>

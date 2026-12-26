@@ -58,6 +58,8 @@ pub struct Config {
     pub live: Live,
     /// Turns a failure to open the port into something helpful.
     pub explain: Box<dyn Fn(&io::Error) -> String + Send>,
+    /// What to check if the port opens but nothing answers.
+    pub if_silent: String,
 }
 
 /// Dropping this closes the connection.
@@ -167,12 +169,9 @@ impl Session {
 
     fn run(&mut self) -> Result<(), String> {
         let link = (self.open)().map_err(|e| (self.config.explain)(&e))?;
-        let mut supply = self.identify(link).map_err(|e| {
-            format!(
-                "The port opened, but {e}. Check that the supply is switched on, \
-                 that this is the right port, and that the address and speed match."
-            )
-        })?;
+        let mut supply = self
+            .identify(link)
+            .map_err(|e| format!("The port opened, but {e}. {}", self.config.if_silent))?;
         let identity = supply.identity.clone();
         self.greet(&mut supply);
         loop {
