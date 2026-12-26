@@ -11,14 +11,13 @@ in place while it is off, then keep your hands out.
 
 ## The USB board
 
-A small board behind the USB socket turns the supply's internal serial line
+A small separate board with the USB socket on it turns the supply's internal serial line
 into USB. It holds a CH340E USB chip and two 357T optocouplers (U2 and U3),
 which keep the computer electrically separate from the supply.
 
 On this unit F1, probably the fuse on the USB 5 V line, had burnt through and
-charred the board around it. The computer saw nothing, although the supply
-itself still worked. If yours looks like that, do not plug it into a computer
-again.
+charred the board around it. The supply itself still powers up. If yours looks
+like that, do not plug it into a computer again.
 
 ## The four-wire plug
 
