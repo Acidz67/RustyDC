@@ -1,0 +1,41 @@
+partdown 3
+part "Cover" {
+  use esp = part("esp32.part")
+  use mount = part("mount.part")
+  material "PETG"
+  color "#e4e1d8"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "ASA"
+  or made by print(walls: 4, infill: 40), material "ABS"
+  param thick = 2 mm in 1.6..3 mm "Cover thickness"
+  param slack = 0.2 mm in 0.1..0.5 mm "Gap above the board"
+  let y0 = mount.plate_t + 0.2 mm
+
+  // Covers the board
+  sketch top_plan on yz(mount.rim) {
+    outline = polygon([[y0, mount.low_out], [mount.stop_end, mount.low_out], [mount.stop_end, mount.high_out], [y0, mount.high_out]])
+  }
+  top = extrude(top_plan, thick)
+
+  // Two legs press on bare board beside the antenna
+  sketch leg_plan on yz(mount.pcb_top + slack) {
+    legs = repeat(rect(3.4 mm, 3 mm), at: mirrored([[mount.plate_t + mount.gap + 3.2 mm, mount.esp_in - 4 mm]], across: x))
+  }
+  legs = extrude(leg_plan, mount.rim - mount.pcb_top - slack + 0.5 mm)
+
+  // Pad over the metal USB socket keeps the back end down
+  sketch usb_pad_plan on yz(mount.pcb_top + esp.usb_h + slack) { outline = rect(4 mm, 5 mm, center: [mount.tray_end - 2.6 mm, 0], corner: 0.5 mm) }
+  usb_pad = extrude(usb_pad_plan, mount.rim - mount.pcb_top - esp.usb_h - slack + 0.5 mm)
+
+  // Two ribs drop inside the walls and locate the cover
+  sketch rib_plan on yz(mount.rim - 1.5 mm) {
+    ribs = repeat(rect(14 mm, 1.4 mm), at: mirrored([[mount.plate_t + 13 mm, mount.esp_in - 0.9 mm]], across: x))
+  }
+  ribs = extrude(rib_plan, 2 mm)
+
+  // Grooves for the cable ties
+  sketch groove_plan on yz(mount.rim + thick) { grooves = repeat(rect(3.2 mm, 160 mm), at: [[mount.ties[0], 0], [mount.ties[1], 0]]) }
+  grooves = cut(groove_plan, both: true, depth: 1.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [mount.rim + thick, 20 mm, 0], z: [1, 0, 0])
+}

@@ -1,0 +1,97 @@
+partdown 3
+part "Mount" {
+  use esp = part("esp32.part")
+  material "PETG"
+  color "#4f8f96"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "ASA"
+  or made by print(walls: 4, infill: 40), material "ABS"
+
+  // why: 21.8 mm was measured between the near edges of the screw holes, which gives about 25 mm between centres
+  param hole_gap = 25 mm in 20..32 mm "Panel screw spacing"
+  param hole_play = 1 mm in 0..2 mm "Screw adjustment each way"
+  param plate_w = 16 mm in 14..24 mm "Plate width"
+  param gap = 0.3 mm in 0.1..0.5 mm "Gap around the board"
+  param end_play = 0.4 mm in 0.2..1 mm "Extra room behind the board"
+  param wall = 2 mm in 1.6..3 mm "Wall thickness"
+  param under = 4 mm in 1..8 mm "Space under the board"
+  param above = 5.5 mm in 3..14 mm "Space above the board"
+
+  let nut_w = 5.8 mm
+  let front_skin = 2.2 mm
+  let nut_t = 3 mm
+  let plate_t = front_skin + nut_t + 1.2 mm
+  let pcb_top = -1.5 mm
+  let floor_top = pcb_top - esp.thick - under
+  let floor_low = floor_top - wall
+  let rim = pcb_top + above
+  let esp_in = esp.width / 2 + gap
+  let low_out = -esp_in - wall
+  let high_out = esp_in + wall
+  let tray_end = plate_t + esp.length + gap + end_play
+  let stop_end = tray_end + 2.2 mm
+  let ties = [plate_t + 9 mm, tray_end - 8 mm]
+  let outer = [[plate_t, low_out], [stop_end, low_out], [stop_end, high_out], [plate_t, high_out]]
+
+  // Lies flat against the inside of the rear panel and closes the opening
+  sketch plate_plan on xz {
+    outline = rect(plate_w / 2 - floor_low, hole_gap + 11 mm, center: [(plate_w / 2 + floor_low) / 2, 0], corner: 2 mm)
+  }
+  plate = extrude(plate_plan, plate_t, down: true)
+
+  // Floor under the board
+  sketch floor_plan on yz(floor_low) { outline = polygon(outer) }
+  tray_floor = extrude(floor_plan, wall)
+
+  // Outer walls, open at the back for the wires
+  sketch wall_plan on yz(floor_low) {
+    whole = polygon(outer)
+    esp_bay = rect(100 mm, 2 * esp_in, center: [plate_t + 50 mm, 0])
+    outline = whole - esp_bay
+  }
+  walls = extrude(wall_plan, rim - floor_low)
+
+  // Pads carry the ESP32 on bare board: beside the antenna, and either side of the USB socket
+  sketch pad_plan on yz(floor_top - 0.5 mm) {
+    front_pads = repeat(rect(3.6 mm, 3.5 mm), at: mirrored([[plate_t + gap + 3.2 mm, esp_in - 4 mm]], across: x))
+    back_pads = repeat(rect(3 mm, 4 mm), at: mirrored([[tray_end - end_play - 1.5 mm, 8 mm]], across: x))
+    outline = front_pads + back_pads
+  }
+  pads = extrude(pad_plan, under + 0.5 mm)
+
+  // Stops behind the board, lower than the board face so they touch no parts or wires
+  sketch stop_plan on yz(floor_top - 0.5 mm) {
+    esp_stops = repeat(rect(2.2 mm, 4 mm), at: mirrored([[tray_end + 1.1 mm, 8 mm]], across: x))
+  }
+  stops = extrude(stop_plan, pcb_top - 0.2 mm - floor_top + 0.5 mm)
+
+  // Tongue where a small cable tie holds the wires, so a tug does not reach the solder
+  sketch tongue_plan on yz(floor_low) {
+    plan = rect(12 mm, 14 mm, center: [stop_end + 1 mm, esp_in - 8 mm], corner: 1.5 mm)
+    ways = repeat(rect(3 mm, 1.8 mm), at: [[stop_end + 3.5 mm, esp_in - 4 mm], [stop_end + 3.5 mm, esp_in - 12 mm]])
+    outline = plan - ways
+  }
+  tongue = extrude(tongue_plan, wall)
+
+  // Thins the plastic in front of the antenna to 1.6 mm, leaving the opening covered
+  sketch antenna_plan on xz(-plate_t) { outline = rect(9 mm, 13.4 mm, corner: 1.5 mm) }
+  antenna_pocket = cut(antenna_plan, both: true, depth: 2 * (plate_t - 1.6 mm))
+
+  // Screw slots, open to the panel only
+  sketch slot_plan on xz { slots = repeat(slot(from: [0, -hole_play], to: [0, hole_play], width: 3.4 mm), at: [[0, hole_gap / 2], [0, -hole_gap / 2]]) }
+  screw_slots = cut(slot_plan, both: true, depth: 2 * front_skin + 0.2 mm)
+
+  // M3 nuts slide in from each end, with plastic between them and the board
+  sketch nut_plan on xz(-front_skin) {
+    top_nut = rect(nut_w, 20 mm, center: [0, hole_gap / 2 - hole_play - 3.3 mm + 10 mm])
+    low_nut = rect(nut_w, 20 mm, center: [0, -hole_gap / 2 + hole_play + 3.3 mm - 10 mm])
+  }
+  nut_channels = cut(nut_plan, depth: nut_t)
+
+  // Shallow grooves keep the two cable ties in place
+  sketch groove_plan on yz(floor_low) { grooves = repeat(rect(3.2 mm, 160 mm), at: [[ties[0], 0], [ties[1], 0]]) }
+  grooves = cut(groove_plan, both: true, depth: 1.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [floor_low, 20 mm, 0], z: [-1, 0, 0])
+}
