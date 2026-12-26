@@ -31,6 +31,11 @@ The pads on the USB board are labelled. **Red is ground, not power.**
 | Black | T | Data out of the supply | The only one left; idles at 5 V against red |
 | Yellow | R | Data into the supply | Pad R connects to pin 4 of optocoupler U3, on its output side |
 
+Black drops from 5 V to about 4 V when loaded with 3k to ground, as if it had
+roughly 700 ohms in series. That is worked out from 2.7 V measured between a 1k
+and a 2k resistor, and it matters when
+[choosing resistors](wifi-bridge.md#check-the-black-wire).
+
 The line runs at 9600 baud, 8 data bits, no parity, 1 stop bit. The protocol is
 Modbus RTU, see the [README](../README.md#protocol).
 
@@ -53,5 +58,3 @@ port. Leave it alone, as driving those pins could reset the chip or erase it.
 
 - How much current the 5 V line can supply.
 - Whether the supply reads a 3.3 V signal on yellow reliably.
-- How strongly the supply drives black. This matters for the choice of
-  resistors, see [the guide](wifi-bridge.md#check-the-black-wire).

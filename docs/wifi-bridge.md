@@ -70,8 +70,12 @@ Do this before IO16 is connected to anything. Join the two resistors to black
 and red only, turn the supply on, and measure the point where they meet, against
 red. It should be **about 3.3 V**.
 
-If it is much lower, the supply drives black too weakly for these resistors. Use
-10k in place of the 1k and 20k in place of the 2k, and measure again.
+If it is lower, the resistors are loading the supply's output. Use 10k in place
+of the 1k and 20k in place of the 2k, and measure again.
+
+On the RS305P we measured, the 1k and 2k gave about 2.7 V. An ESP32 needs at
+least 2.5 V to be sure of a high signal, so that works with little to spare.
+By calculation 10k and 20k should give about 3.3 V there.
 
 ### If the supply does not react
 
