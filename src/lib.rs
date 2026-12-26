@@ -3,6 +3,7 @@
 //! The library holds everything that does not draw to the screen, so that it
 //! can be tested without a window or a real supply.
 
+pub mod bridge;
 pub mod device;
 pub mod log;
 pub mod modbus;

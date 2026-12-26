@@ -18,6 +18,7 @@ eTommens-made supplies. It needs nothing else installed.
 - Records to CSV files, and opens them again with averages, mAh and Wh.
 - Shows live volts and amps in OBS Studio.
 - Reconnects by itself if the cable is pulled out.
+- Connects over Wi-Fi, if you fit an ESP32 in place of the supply's USB board.
 
 Choose **Simulated RS305P** in the port list to try it without a supply.
 
@@ -51,6 +52,13 @@ These use the built-in simulated supply.
 The background is transparent. Power and a dark panel can be turned on in
 RustyDC. OBS has to run on the same computer, and RustyDC has to stay open. The
 page only shows readings: nothing can control the supply through it.
+
+## Connecting over Wi-Fi
+
+An ESP32 inside the supply can stand in for its USB board. Load the firmware
+from `firmware/rustydc_bridge`, choose **Wi-Fi bridge (ESP32)** in the port
+list, and enter the bridge's password. [The guide](docs/wifi-bridge.md) covers
+the wiring, power and safety.
 
 ## Supported supplies
 
@@ -108,4 +116,5 @@ GitHub builds all three programs and adds them to Releases.
 
 Modbus RTU at 9600 baud, 8 data bits, no parity, 1 stop bit, using only
 function 03 (read) and 06 (write one register). The register map is in
-`src/device.rs`.
+`src/device.rs`. How it travels over Wi-Fi is described at the top of
+`firmware/rustydc_bridge/rustydc_bridge.ino`.

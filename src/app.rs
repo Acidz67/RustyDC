@@ -4,6 +4,7 @@
 use crate::settings::{Settings, recordings_folder};
 use crate::tabs::{ChartView, Recordings, Tab, names_key};
 use eframe::egui::{self, Color32, RichText};
+use rustydc::bridge;
 use rustydc::device::{
     ADDRESS_RANGE, Identity, Measurement, PRESET_COUNT, Preset, Protection, Setpoints, Tripped,
 };
@@ -12,7 +13,7 @@ use rustydc::overlay::{Live, Overlay};
 use rustydc::ports::{self, Port};
 use rustydc::program::Progress;
 use rustydc::record::{Recorder, Sample};
-use rustydc::worker::{Command, Config, Event, Worker};
+use rustydc::worker::{Command, Config, Event, Opener, Worker};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -21,6 +22,8 @@ use std::time::{Duration, Instant};
 /// Over 13 hours at the default interval.
 const MAX_SAMPLES: usize = 500_000;
 const BAUD_RATES: [u32; 7] = [2400, 4800, 9600, 19200, 38400, 57600, 115_200];
+
+type Explain = Box<dyn Fn(&std::io::Error) -> String + Send>;
 
 pub enum Link {
     Closed,
@@ -226,26 +229,56 @@ impl App {
         self.preset_to_confirm = None;
         self.notice = None;
         self.new_address = self.settings.address;
+        let address = self.settings.address;
+        let (open, explain, if_silent) = if port == ports::WIFI {
+            self.open_bridge()
+        } else {
+            self.open_port(port)
+        };
+        let config = Config {
+            address,
+            interval: Duration::from_millis(self.settings.interval_ms),
+            log: self.log.clone(),
+            live: self.live.clone(),
+            explain,
+            if_silent,
+        };
+        let ctx = ctx.clone();
+        self.worker = Some(Worker::start(open, config, move || ctx.request_repaint()));
+        self.link = Link::Opening;
+    }
+
+    fn open_port(&self, port: String) -> (Opener, Explain, String) {
         let baud = self.settings.baud;
         self.log.push(format!(
             "opening {port} at {baud} baud, address {}",
             self.settings.address
         ));
         let name = port.clone();
-        let config = Config {
-            address: self.settings.address,
-            interval: Duration::from_millis(self.settings.interval_ms),
-            log: self.log.clone(),
-            live: self.live.clone(),
-            explain: Box::new(move |e| ports::explain_open_error(&name, e)),
-        };
-        let ctx = ctx.clone();
-        self.worker = Some(Worker::start(
+        (
             Box::new(move || ports::open(&port, baud)),
-            config,
-            move || ctx.request_repaint(),
+            Box::new(move |e| ports::explain_open_error(&name, e)),
+            "Check that the supply is switched on, that this is the right port, and that the \
+             address and speed match."
+                .into(),
+        )
+    }
+
+    fn open_bridge(&self) -> (Opener, Explain, String) {
+        let host = self.settings.bridge_host.trim().to_owned();
+        let password = self.settings.bridge_password.clone();
+        self.log.push(format!(
+            "opening the Wi-Fi bridge at {host}, address {}",
+            self.settings.address
         ));
-        self.link = Link::Opening;
+        let name = host.clone();
+        (
+            Box::new(move || bridge::open(&host, &password)),
+            Box::new(move |e| bridge::explain_open_error(&name, e)),
+            "The Wi-Fi side works, so check that the supply is switched on, that the two data \
+             wires are the right way round, and that the address matches."
+                .into(),
+        )
     }
 
     /// Lets go of the port in the background, because that can take a moment
@@ -437,16 +470,39 @@ impl App {
                             );
                         }
                     });
-                egui::ComboBox::from_id_salt("baud")
-                    .width(95.0)
-                    .selected_text(format!("{} baud", self.settings.baud))
-                    .show_ui(ui, |ui| {
-                        for rate in BAUD_RATES {
-                            ui.selectable_value(&mut self.settings.baud, rate, format!("{rate}"));
-                        }
-                    })
-                    .response
-                    .on_hover_text("The RS305P uses 9600");
+                if self.settings.port == ports::WIFI {
+                    ui.add(
+                        egui::TextEdit::singleline(&mut self.settings.bridge_host)
+                            .desired_width(105.0)
+                            .hint_text("Name or IP"),
+                    )
+                    .on_hover_text("The bridge's name or IP address on your network");
+                    // Only needed to connect, and the bar is short of room after.
+                    if closed {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.settings.bridge_password)
+                                .desired_width(90.0)
+                                .password(true)
+                                .hint_text("Password"),
+                        )
+                        .on_hover_text("BRIDGE_PASSWORD from the firmware's config.h");
+                    }
+                } else {
+                    egui::ComboBox::from_id_salt("baud")
+                        .width(95.0)
+                        .selected_text(format!("{} baud", self.settings.baud))
+                        .show_ui(ui, |ui| {
+                            for rate in BAUD_RATES {
+                                ui.selectable_value(
+                                    &mut self.settings.baud,
+                                    rate,
+                                    format!("{rate}"),
+                                );
+                            }
+                        })
+                        .response
+                        .on_hover_text("The RS305P uses 9600");
+                }
                 ui.add(
                     egui::DragValue::new(&mut self.settings.address)
                         .range(ADDRESS_RANGE)
@@ -454,16 +510,18 @@ impl App {
                 )
                 .on_hover_text("Supplies leave the factory set to address 1");
             });
+            let ready = match self.settings.port.as_str() {
+                "" => false,
+                ports::WIFI => !self.settings.bridge_host.trim().is_empty(),
+                _ => true,
+            };
             let busy = self.shutting.as_ref().is_some_and(|t| !t.is_finished());
             if !closed {
                 if ui.button("Disconnect").clicked() {
                     self.disconnect();
                 }
             } else if ui
-                .add_enabled(
-                    !busy && !self.settings.port.is_empty(),
-                    egui::Button::new("Connect"),
-                )
+                .add_enabled(!busy && ready, egui::Button::new("Connect"))
                 .clicked()
             {
                 self.connect(ui.ctx(), self.settings.port.clone());

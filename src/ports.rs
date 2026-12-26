@@ -9,6 +9,9 @@ use std::time::Duration;
 /// The name of the built-in simulated supply in the port list.
 pub const SIMULATOR: &str = "simulator";
 
+/// The entry for a supply reached over Wi-Fi in the port list.
+pub const WIFI: &str = "wifi";
+
 /// WCH, maker of the CH340 and CH341 USB serial chips.
 const WCH: u16 = 0x1A86;
 
@@ -35,6 +38,11 @@ pub fn list() -> Vec<Port> {
         .map(|p| describe(p.port_name, p.port_type))
         .collect();
     ports.sort_by(|a, b| b.likely.cmp(&a.likely).then_with(|| a.name.cmp(&b.name)));
+    ports.push(Port {
+        name: WIFI.into(),
+        label: "Wi-Fi bridge (ESP32)".into(),
+        likely: false,
+    });
     ports.push(Port {
         name: SIMULATOR.into(),
         label: "Simulated RS305P (no hardware)".into(),
