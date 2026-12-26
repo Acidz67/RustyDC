@@ -2,6 +2,7 @@
 
 use directories::{ProjectDirs, UserDirs};
 use eframe::egui::ThemePreference;
+use rustydc::bridge::DEFAULT_HOST;
 use rustydc::device::PRESET_COUNT;
 use rustydc::overlay::Style;
 use rustydc::program::Program;
@@ -15,6 +16,8 @@ pub struct Settings {
     pub port: String,
     pub baud: u32,
     pub address: u8,
+    pub bridge_host: String,
+    pub bridge_password: String,
     pub interval_ms: u64,
     pub record_only_changes: bool,
     pub overlay_on: bool,
@@ -34,6 +37,8 @@ impl Default for Settings {
             port: String::new(),
             baud: 9600,
             address: 1,
+            bridge_host: DEFAULT_HOST.into(),
+            bridge_password: String::new(),
             interval_ms: 100,
             record_only_changes: false,
             overlay_on: false,
