@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 600" width="860" height="600" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1c1f24">
+<title>Where the wires go on the ESP32 D1 Mini</title>
+<desc>Chip side up with the antenna at the top. In the inner row on the right, counting from the antenna: hole 5 is IO17, 6 is IO16, 7 is GND and 8 is VCC.</desc>
+<rect width="860" height="600" fill="#ffffff"/>
+<text x="30" y="36" font-size="20" font-weight="600">ESP32 D1 Mini, chip side up</text>
+<rect x="60" y="60" width="330" height="510" rx="14" fill="#1f3f77"/>
+<rect x="165" y="60" width="120" height="60" fill="#22262e"/>
+<text x="225" y="96" fill="#fff" text-anchor="middle">Antenna</text>
+<rect x="165" y="120" width="120" height="200" rx="4" fill="#c9ccd1"/>
+<text x="225" y="225" text-anchor="middle" font-weight="600">ESP32</text>
+<rect x="185" y="520" width="80" height="58" rx="4" fill="#c9ccd1"/>
+<text x="225" y="554" text-anchor="middle">USB</text>
+<rect x="311" y="84" width="32" height="326" rx="16" fill="none" stroke="#fff" stroke-width="2"/>
+<rect x="107" y="84" width="32" height="326" rx="16" fill="none" stroke="#fff" stroke-width="2"/>
+<circle cx="82" cy="100" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="100" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="100" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="100" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<text x="306" y="105" fill="#fff" text-anchor="end" font-size="13">1</text>
+<circle cx="82" cy="142" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="142" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="142" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="142" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<text x="306" y="147" fill="#fff" text-anchor="end" font-size="13">2</text>
+<circle cx="82" cy="184" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="184" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="184" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="184" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<text x="306" y="189" fill="#fff" text-anchor="end" font-size="13">3</text>
+<circle cx="82" cy="226" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="226" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="226" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="226" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<text x="306" y="231" fill="#fff" text-anchor="end" font-size="13">4</text>
+<circle cx="82" cy="268" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="268" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="268" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="268" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<text x="306" y="273" fill="#fff" text-anchor="end" font-size="13">5</text>
+<circle cx="82" cy="310" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="310" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="310" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="310" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<text x="306" y="315" fill="#fff" text-anchor="end" font-size="13">6</text>
+<circle cx="82" cy="352" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="352" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="352" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="352" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<text x="306" y="357" fill="#fff" text-anchor="end" font-size="13">7</text>
+<circle cx="82" cy="394" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="394" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="394" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="394" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<text x="306" y="399" fill="#fff" text-anchor="end" font-size="13">8</text>
+<circle cx="82" cy="436" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="436" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="436" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="436" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="82" cy="478" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="123" cy="478" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="327" cy="478" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<circle cx="368" cy="478" r="9" fill="#fff" stroke="#c9a24b" stroke-width="4"/>
+<path d="M327 268L348 289H600" fill="none" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="327" cy="268" r="9" fill="#d99a00" stroke="#fff" stroke-width="2"/>
+<text x="612" y="294"><tspan font-weight="600">IO17</tspan>  Yellow</text>
+<path d="M327 310L348 331H600" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="327" cy="310" r="9" fill="#222222" stroke="#fff" stroke-width="2"/>
+<text x="612" y="336"><tspan font-weight="600">IO16</tspan>  Black, through the 1k</text>
+<path d="M327 352L348 373H600" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="327" cy="352" r="9" fill="#c62828" stroke="#fff" stroke-width="2"/>
+<text x="612" y="378"><tspan font-weight="600">GND</tspan>  Red</text>
+<path d="M327 394L348 415H600" fill="none" stroke="#1565c0" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="327" cy="394" r="9" fill="#1565c0" stroke="#fff" stroke-width="2"/>
+<text x="612" y="420"><tspan font-weight="600">VCC</tspan>  Blue (5 V)</text>
+<rect x="480" y="318" width="70" height="26" rx="4" fill="#fff" stroke="#1c1f24" stroke-width="2"/>
+<text x="515" y="336" text-anchor="middle" font-weight="600">1k</text>
+<rect x="314" y="322.0" width="26" height="18" rx="3" fill="#fff" stroke="#1c1f24" stroke-width="2"/>
+<text x="327" y="336.0" text-anchor="middle" font-size="12" font-weight="600">2k</text>
+<text x="430" y="80" fill="#5b6370">Use the inner row on the right,</text>
+<text x="430" y="100" fill="#5b6370">counting from the antenna end.</text>
+<text x="430" y="470" fill="#5b6370">The 2k sits across holes 6 and 7.</text>
+<text x="430" y="492" fill="#5b6370">The 1k is in the black wire, under heatshrink.</text>
+<text x="430" y="528" fill="#5b6370">From below, this row is on the left.</text>
+<text x="430" y="550" fill="#5b6370">Check the labels printed there first.</text>
+</svg>

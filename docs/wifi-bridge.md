@@ -5,6 +5,7 @@ RustyDC to the supply's internal serial line, and the replies back.
 
 **This has not been tried on a real supply yet.** The wiring below was worked
 out on one RS305P with a meter. Yours may differ, so measure it.
+[What we found inside](rs305p-hardware.md) is written up separately.
 
 ## Safety
 
@@ -38,28 +39,47 @@ Then unplug the USB cable.
 ## 2. Wiring
 
 These are the four wires of the plug that went to the USB board. The colours
-are unusual: **red is ground**.
+are unusual: **red is ground**. [The hardware notes](rs305p-hardware.md) say how
+each was worked out.
 
-| Wire | Pad | What it is | How we know |
-|---|---|---|---|
-| Red | G | Ground | Measured |
-| Blue | V | 5 V from the supply | Measured |
-| Black | T | Data out of the supply, 5 V | Idles at 5 V |
-| Yellow | R | Data into the supply | Traced to the old optocoupler |
+| Supply | ESP32 D1 Mini | Purpose |
+|---|---|---|
+| Blue (V) | VCC, the 5 V pin, **not 3V3** | Power |
+| Yellow (R) | IO17 | Data into the supply |
+| Black (T) | IO16, **through the resistors** | Data out of the supply |
+| Red (G) | GND | Ground |
 
-ESP32 pins only stand 3.3 V, so black must not go straight to one. A small
-two-way level shifter module (the common kind with HV and LV sides, based on
-the BSS138) takes care of both data wires:
+ESP32 pins only stand 3.3 V and black carries 5 V, so two resistors bring it
+down: 1k in line with the black wire, and 2k from IO16 to GND. Do not swap them.
 
-| Supply | Shifter, high side | Shifter, low side | ESP32 |
-|---|---|---|---|
-| Blue | HV | | 5V (VCC on some boards) |
-| | | LV | 3V3 |
-| Red | GND | GND | GND |
-| Black | HV1 | LV1 | GPIO16 |
-| Yellow | HV2 | LV2 | GPIO17 |
+![Circuit: blue to VCC, yellow to IO17, black through 1k to IO16 with 2k from IO16 to GND, red to GND](esp32-circuit.svg)
 
-Other pins can be set in `config.h`.
+On the D1 Mini, IO16 and GND are neighbours, so the 2k fits across those two
+holes. Solder the 1k into the black wire near the board and cover it with
+heatshrink.
+
+![Board: inner row on the right, counting from the antenna, hole 5 yellow, 6 black through the 1k, 7 red, 8 blue, with the 2k across 6 and 7](esp32-board.svg)
+
+Boards differ, so go by the labels on the underside. Before applying power,
+check that VCC, GND, IO16 and their neighbours do not beep to each other. Other
+pins can be set in `config.h`.
+
+### Check the black wire
+
+Do this before IO16 is connected to anything. Join the two resistors to black
+and red only, turn the supply on, and measure the point where they meet, against
+red. It should be **about 3.3 V**.
+
+If it is much lower, the supply drives black too weakly for these resistors. Use
+10k in place of the 1k and 20k in place of the 2k, and measure again.
+
+### If the supply does not react
+
+It may not accept 3.3 V on yellow as a signal. A small two-way level shifter
+module (the common kind based on the BSS138) then takes the place of the
+resistors and handles both data wires: blue to HV, the ESP32's 3V3 to LV, red
+and GND to GND, black to HV1 with LV1 to IO16, and yellow to HV2 with LV2 to
+IO17.
 
 ## 3. Power
 
@@ -74,7 +94,8 @@ makes the 5 V and look up its rating.
   that the regulator does not get too hot, and that the supply's own readings
   have not shifted.
 - If any of that fails, leave blue off the ESP32's 5V pin and power it from
-  its own isolated 5 V adapter. Blue still goes to HV.
+  its own isolated 5 V adapter. If you use a level shifter, blue still goes to
+  its HV pin.
 
 ## 4. First try
 

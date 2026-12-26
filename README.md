@@ -58,7 +58,8 @@ page only shows readings: nothing can control the supply through it.
 An ESP32 inside the supply can stand in for its USB board. Load the firmware
 from `firmware/rustydc_bridge`, choose **Wi-Fi bridge (ESP32)** in the port
 list, and enter the bridge's password. [The guide](docs/wifi-bridge.md) covers
-the wiring, power and safety.
+the wiring, power and safety, and
+[these notes](docs/rs305p-hardware.md) describe the RS305P's serial connection.
 
 ## Supported supplies
 
