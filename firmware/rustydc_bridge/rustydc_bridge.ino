@@ -181,6 +181,58 @@ void serveUser() {
   user.write(reply, 2 + len);
 }
 
+// Why the last attempt to join the Wi-Fi network failed, or 0.
+volatile int refusal = 0;
+
+const char *explainRefusal(int reason) {
+  switch (reason) {
+    case 0:
+      return "no answer from the router";
+    case WIFI_REASON_NO_AP_FOUND:
+      return "no network with that name was found on 2.4 GHz";
+    case WIFI_REASON_AUTH_EXPIRE:
+    case WIFI_REASON_AUTH_FAIL:
+    case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
+    case WIFI_REASON_HANDSHAKE_TIMEOUT:
+      return "most likely the Wi-Fi password is wrong";
+    case WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY:
+    case WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD:
+      return "the network's security type does not suit, WPA2 is best";
+    default:
+      return "look up the reason number under ESP-IDF Wi-Fi reason codes";
+  }
+}
+
+bool joinWifi() {
+  Serial.printf("Joining \"%s\"...\n", WIFI_NAME);
+  refusal = 0;
+  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
+  uint32_t start = millis();
+  while (millis() - start < 15000) {
+    if (WiFi.status() == WL_CONNECTED) return true;
+    delay(100);
+  }
+  // Read it now, because giving up counts as a disconnection too.
+  int reason = refusal;
+  WiFi.disconnect();
+  Serial.printf("Could not join: %s (reason %d).\n", explainRefusal(reason),
+                reason);
+  return false;
+}
+
+void listNetworks() {
+  Serial.println("2.4 GHz networks in range:");
+  int count = WiFi.scanNetworks();
+  for (int i = 0; i < count; i++) {
+    Serial.printf("  \"%s\", signal %d dBm, channel %d, security type %d%s\n",
+                  WiFi.SSID(i).c_str(), (int)WiFi.RSSI(i),
+                  (int)WiFi.channel(i), (int)WiFi.encryptionType(i),
+                  WiFi.SSID(i) == WIFI_NAME ? "  <- yours" : "");
+  }
+  if (count <= 0) Serial.println("  none");
+  WiFi.scanDelete();
+}
+
 void setup() {
   Serial.begin(115200);
   Serial2.begin(SUPPLY_BAUD, SERIAL_8N1, RX_PIN, TX_PIN);
@@ -190,11 +242,15 @@ void setup() {
   WiFi.setHostname(BRIDGE_NAME);
   // Saving power makes every reply late.
   WiFi.setSleep(false);
-  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
-  while (WiFi.status() != WL_CONNECTED) {
-    Serial.println("Waiting for Wi-Fi. If this goes on, check config.h.");
-    delay(2000);
-  }
+  // Choose the strongest access point if several share the name.
+  WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
+  WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
+  WiFi.onEvent(
+      [](arduino_event_id_t, arduino_event_info_t info) {
+        refusal = info.wifi_sta_disconnected.reason;
+      },
+      ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  while (!joinWifi()) listNetworks();
   Serial.printf("Ready at %s.local or %s, signal %d dBm\n", BRIDGE_NAME,
                 WiFi.localIP().toString().c_str(), (int)WiFi.RSSI());
 

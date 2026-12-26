@@ -27,7 +27,8 @@ out on one RS305P with a meter. Yours may differ, so measure it.
 3. Connect the ESP32 by USB, choose your board (**WEMOS D1 MINI ESP32** for
    that one) and its port, and press Upload.
 4. Open the Serial Monitor at 115200 baud. It should say `Ready at` and an
-   address.
+   address. If it cannot join your Wi-Fi, it says why and lists the networks
+   it can see.
 5. In RustyDC choose **Wi-Fi bridge (ESP32)**, enter the bridge password and
    press Connect. "The Wi-Fi side works" and a note that the supply did not
    answer is the right result at this point.
