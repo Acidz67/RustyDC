@@ -1,22 +1,21 @@
 partdown 3
 part "Mount" {
   use esp = part("esp32.part")
-  use shifter = part("shifter.part")
   material "PETG"
   color "#4f8f96"
   made by print(walls: 4, infill: 40)
   or made by print(walls: 4, infill: 40), material "ASA"
   or made by print(walls: 4, infill: 40), material "ABS"
 
-  // rough: 25 mm is the standard spacing of a 9-pin serial cutout, which this opening looks like
+  // why: 21.8 mm was measured between the near edges of the screw holes, which gives about 25 mm between centres
   param hole_gap = 25 mm in 20..32 mm "Panel screw spacing"
   param hole_play = 1 mm in 0..2 mm "Screw adjustment each way"
   param plate_w = 16 mm in 14..24 mm "Plate width"
-  param gap = 0.3 mm in 0.1..0.5 mm "Gap around the boards"
-  param end_play = 0.4 mm in 0.2..1 mm "Extra room behind the boards"
+  param gap = 0.3 mm in 0.1..0.5 mm "Gap around the board"
+  param end_play = 0.4 mm in 0.2..1 mm "Extra room behind the board"
   param wall = 2 mm in 1.6..3 mm "Wall thickness"
-  param under = 4 mm in 1..8 mm "Space under the boards"
-  param above = 5.5 mm in 3..14 mm "Space above the boards"
+  param under = 4 mm in 1..8 mm "Space under the board"
+  param above = 5.5 mm in 3..14 mm "Space above the board"
 
   let nut_w = 5.8 mm
   let front_skin = 2.2 mm
@@ -28,15 +27,11 @@ part "Mount" {
   let rim = pcb_top + above
   let esp_in = esp.width / 2 + gap
   let low_out = -esp_in - wall
-  let bay_low = esp_in + 1.6 mm
-  let bay_high = bay_low + shifter.width + 2 * gap
-  let high_out = bay_high + wall
-  let bay_mid = (bay_low + bay_high) / 2
+  let high_out = esp_in + wall
   let tray_end = plate_t + esp.length + gap + end_play
-  let bay_y = tray_end - shifter.length - gap - end_play
   let stop_end = tray_end + 2.2 mm
-  let ties = [plate_t + 9 mm, bay_y + shifter.length / 2]
-  let outer = [[plate_t, low_out], [stop_end, low_out], [stop_end, high_out], [bay_y - wall, high_out], [bay_y - wall, esp_in + wall], [plate_t, esp_in + wall]]
+  let ties = [plate_t + 9 mm, tray_end - 8 mm]
+  let outer = [[plate_t, low_out], [stop_end, low_out], [stop_end, high_out], [plate_t, high_out]]
 
   // Lies flat against the inside of the rear panel and closes the opening
   sketch plate_plan on xz {
@@ -44,7 +39,7 @@ part "Mount" {
   }
   plate = extrude(plate_plan, plate_t, down: true)
 
-  // Floor under both boards
+  // Floor under the board
   sketch floor_plan on yz(floor_low) { outline = polygon(outer) }
   tray_floor = extrude(floor_plan, wall)
 
@@ -52,14 +47,9 @@ part "Mount" {
   sketch wall_plan on yz(floor_low) {
     whole = polygon(outer)
     esp_bay = rect(100 mm, 2 * esp_in, center: [plate_t + 50 mm, 0])
-    shifter_bay = rect(100 mm, bay_high - esp_in + 1 mm, center: [bay_y + 50 mm, (bay_high + esp_in - 1 mm) / 2])
-    outline = whole - esp_bay - shifter_bay
+    outline = whole - esp_bay
   }
   walls = extrude(wall_plan, rim - floor_low)
-
-  // Low divider, so wires can pass between the two boards
-  sketch divider_plan on yz(floor_low) { outline = rect(stop_end - bay_y + 1 mm, 1.6 mm, center: [(stop_end + bay_y - 1 mm) / 2, esp_in + 0.8 mm]) }
-  divider = extrude(divider_plan, pcb_top + 0.5 mm - floor_low)
 
   // Pads carry the ESP32 on bare board: beside the antenna, and either side of the USB socket
   sketch pad_plan on yz(floor_top - 0.5 mm) {
@@ -69,15 +59,9 @@ part "Mount" {
   }
   pads = extrude(pad_plan, under + 0.5 mm)
 
-  // Pillar under the bare middle of the level shifter
-  sketch pillar_plan on yz(floor_top - 0.5 mm) { outline = rect(shifter.length - 2 mm, 4.5 mm, center: [bay_y + gap + shifter.length / 2, bay_mid]) }
-  pillar = extrude(pillar_plan, pcb_top - shifter.thick - floor_top + 0.5 mm)
-
-  // Stops behind both boards, lower than the board face so they touch no parts or wires
+  // Stops behind the board, lower than the board face so they touch no parts or wires
   sketch stop_plan on yz(floor_top - 0.5 mm) {
     esp_stops = repeat(rect(2.2 mm, 4 mm), at: mirrored([[tray_end + 1.1 mm, 8 mm]], across: x))
-    shifter_stop = rect(2.2 mm, 5 mm, center: [tray_end + 1.1 mm, bay_mid])
-    outline = esp_stops + shifter_stop
   }
   stops = extrude(stop_plan, pcb_top - 0.2 mm - floor_top + 0.5 mm)
 

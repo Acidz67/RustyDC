@@ -1,7 +1,6 @@
 partdown 3
 part "Cover" {
   use esp = part("esp32.part")
-  use shifter = part("shifter.part")
   use mount = part("mount.part")
   material "PETG"
   color "#e4e1d8"
@@ -9,14 +8,12 @@ part "Cover" {
   or made by print(walls: 4, infill: 40), material "ASA"
   or made by print(walls: 4, infill: 40), material "ABS"
   param thick = 2 mm in 1.6..3 mm "Cover thickness"
-  param slack = 0.2 mm in 0.1..0.5 mm "Gap above the boards"
+  param slack = 0.2 mm in 0.1..0.5 mm "Gap above the board"
   let y0 = mount.plate_t + 0.2 mm
-  let step_y = mount.bay_y - mount.wall
-  let step_z = mount.esp_in + mount.wall
 
-  // Covers both boards
+  // Covers the board
   sketch top_plan on yz(mount.rim) {
-    outline = polygon([[y0, mount.low_out], [mount.stop_end, mount.low_out], [mount.stop_end, mount.high_out], [step_y, mount.high_out], [step_y, step_z], [y0, step_z]])
+    outline = polygon([[y0, mount.low_out], [mount.stop_end, mount.low_out], [mount.stop_end, mount.high_out], [y0, mount.high_out]])
   }
   top = extrude(top_plan, thick)
 
@@ -35,10 +32,6 @@ part "Cover" {
     ribs = repeat(rect(14 mm, 1.4 mm), at: mirrored([[mount.plate_t + 13 mm, mount.esp_in - 0.9 mm]], across: x))
   }
   ribs = extrude(rib_plan, 2 mm)
-
-  // Pad over the middle of the level shifter
-  sketch pad_plan on yz(mount.pcb_top + 1.1 mm + slack) { outline = rect(10 mm, 3 mm, center: [mount.bay_y + shifter.length / 2, mount.bay_mid], corner: 0.5 mm) }
-  pad = extrude(pad_plan, mount.rim - mount.pcb_top - 1.1 mm - slack + 0.5 mm)
 
   // Grooves for the cable ties
   sketch groove_plan on yz(mount.rim + thick) { grooves = repeat(rect(3.2 mm, 160 mm), at: [[mount.ties[0], 0], [mount.ties[1], 0]]) }

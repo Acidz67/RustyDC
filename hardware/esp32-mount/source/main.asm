@@ -2,7 +2,6 @@ partdown 3
 assembly "RS305P ESP32 mount" {
   use mount = part("mount.part")
   use esp = part("esp32.part")
-  use shifter = part("shifter.part")
   use lid = part("lid.part")
   use panel = part("panel.part")
   use top_screw = part("screw.part")
@@ -12,8 +11,6 @@ assembly "RS305P ESP32 mount" {
 
   frame esp_at = place(origin: [mount.pcb_top, mount.plate_t + mount.gap, 0], z: [0, 0, 1], x: [1, 0, 0])
   joint esp_seat = fixed(esp_at, esp.seat, same_way: true)
-  frame shifter_at = place(origin: [mount.pcb_top, mount.bay_y + mount.gap, mount.bay_mid], z: [0, 0, 1], x: [1, 0, 0])
-  joint shifter_seat = fixed(shifter_at, shifter.seat, same_way: true)
   joint lid_seat = fixed(mount.seat, lid.seat, same_way: true)
   joint panel_seat = fixed(mount.seat, panel.seat, same_way: true)
   frame top_head = place(origin: [0, -panel.thick, mount.hole_gap / 2], z: [0, 1, 0], x: [1, 0, 0])

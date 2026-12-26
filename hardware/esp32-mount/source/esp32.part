@@ -1,11 +1,11 @@
 partdown 3
 part "ESP32 D1 mini board" {
-  // rough: shape is from a photo of the board, and length and width are the usual listed sizes until measured
+  // why: length and width are measured. rough: the outline and part positions are from photos, and thickness is the usual 1.6 mm
   material "FR4" (density: 1850 kg/m3)
   color "#1f4a86"
   bought
-  param length = 39 mm in 25..70 mm "Board length"
-  param width = 31.4 mm in 20..54 mm "Board width"
+  param length = 38.8 mm in 25..70 mm "Board length"
+  param width = 31.2 mm in 20..54 mm "Board width"
   param thick = 1.6 mm in 0.8..2 mm "Board thickness"
   param module_h = 3.2 mm in 1..6 mm "Tallest part on the front"
   param usb_h = 2.7 mm in 2..4 mm "USB socket height"
