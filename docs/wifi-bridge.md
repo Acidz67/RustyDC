@@ -3,8 +3,10 @@
 An ESP32 takes the place of the supply's USB board. It carries requests from
 RustyDC to the supply's internal serial line, and the replies back.
 
-**This has not been tried on a real supply yet.** The wiring below was worked
-out on one RS305P with a meter. Yours may differ, so measure it.
+**This has been tried on one RS305P so far.** With the wiring below and power
+from the supply's own 5 V line, RustyDC connected and read its model, settings
+and limits. Controlling the output, accuracy and long use have not been checked
+yet. Yours may be wired differently, so measure it.
 [What we found inside](rs305p-hardware.md) is written up separately.
 
 ## Safety

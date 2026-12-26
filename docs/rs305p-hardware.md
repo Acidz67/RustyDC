@@ -56,5 +56,7 @@ port. Leave it alone, as driving those pins could reset the chip or erase it.
 
 ## Not known yet
 
-- How much current the 5 V line can supply.
-- Whether the supply reads a 3.3 V signal on yellow reliably.
+- How much current the 5 V line can supply. It starts and runs an ESP32 on
+  Wi-Fi, but its voltage under that load has not been measured.
+- Whether 3.3 V on yellow is always enough. The supply answers requests sent that
+  way, but this has not been tried for long.

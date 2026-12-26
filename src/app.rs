@@ -473,7 +473,7 @@ impl App {
                 if self.settings.port == ports::WIFI {
                     ui.add(
                         egui::TextEdit::singleline(&mut self.settings.bridge_host)
-                            .desired_width(105.0)
+                            .desired_width(120.0)
                             .hint_text("Name or IP"),
                     )
                     .on_hover_text("The bridge's name or IP address on your network");

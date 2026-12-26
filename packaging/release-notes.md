@@ -10,6 +10,7 @@ The programs are not signed, so Windows and macOS warn the first time. See
 [Installing](https://github.com/Acidz67/RustyDC#installing) for how to allow
 it, and for the CH340 driver and Linux port permissions.
 
-**Not yet tested on a real supply**, only a simulated one. For the first try,
+**Barely tested on real supplies**: so far it has only read from one RS305P over
+Wi-Fi, and the rest was tested on a simulated one. For the first try,
 leave nothing connected to the output and compare the readings with the
 supply's own display.

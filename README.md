@@ -76,7 +76,9 @@ model and the program takes its limits from that.
 
 A model that is not in the table is monitored but not controlled.
 
-So far this has only been tested against a simulated supply, not a real one.
+So far it has connected to one real supply, an RS305P over Wi-Fi, and read its
+model, settings and limits. Everything else has only been tested on a simulated
+one.
 
 ## Installing
 
